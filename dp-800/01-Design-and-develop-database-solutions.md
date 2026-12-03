@@ -58,7 +58,7 @@ CREATE INDEX  X_Supplier  ON product(SupplierID);
 * <span style="color: #6875ee; font-weight: bold;">Data types:</span> 
  * <span style="color: #4da6ff; font-weight: bold;">NVARCHAR:</span> Use NVARCHAR(n) by default for names, titles, descriptions, or text fields that may contain diacritics, symbols, or content in various languages.
  * <span style="color: #4da6ff; font-weight: bold;">VARCHAR:</span> Use VARCHAR(n) when the data is technical, short, or strictly standard alphanumeric, and you want to save space.
-  * <span style="color: #4da6ff; font-weight: bold;">DATETIME2:</span> Fecha y hora con precisión.
+  * <span style="color: #4da6ff; font-weight: bold;">DATETIME2:</span> Date and time wiht precision.
   * <span style="color: #4da6ff; font-weight: bold;">DEFAULT GETUTCDATE():</span> If you dont't provide a value for a column when inserting a row (or if you omit it entirely), SQL Server automatically populates the field with the current date and time in UTC (Coordinated Universal Time—without local time zone offsets or daylight saving time adjustments). This is commonly used for auditing purposes (e.g., `CreatedAt`) when you have users or servers located in different time zones.
      
 
