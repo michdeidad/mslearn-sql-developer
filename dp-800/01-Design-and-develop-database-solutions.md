@@ -124,12 +124,38 @@ USE EcommerceDB;
  GO
 
  -- Query price history
+```sql
  SELECT ProductID, CurrentPrice, SysStartTime, SysEndTime
  FROM ProductPrice
  FOR SYSTEM_TIME ALL
  WHERE ProductID = 1;
 ```
 
+# Add JSON columns for metadata
+## JSON columns store flexible, variable data that differs depending on the product type.
+## This task adds metadata storage and creates an index on a frequently queried property.
 
- 
+```sql
+USE EcommerceDB;
+GO
+-- Add metadata column to product (JSON type requires SQL Server 2025)
+ALTER TABLE product ADD Metadata JSON; -- It's the actual column that stores the complete JSON.
+GO
+-- Add computed column for indexing
+ALTER TABLE Product ADD MetadaColor AS JSON_VALUE (Metadata, '$.color'); -- It's a calculated column that extracts a specific piece of data from that JSON (in this case, the `color` property, using `$.color`) so that you can query or index it more easily.
+GO
+
+--Create index on the computed column
+CREATE NONCLUSTERED INDEX IX_product_Metadata_Color ON Product (MetadataColor);  --  A unique index is created to speed up query lookups within the engine.
+GO
+
+--Update products with metadata
+UPDATR Product SET Metadata = N '{"color":"blue","size":"large","material":"cotton"}'
+ WHERE ProductID = 1;
+
+ UPDATE Product SET Metadata = N'{"color":"red","size":"small","material":"silk"}'
+ WHERE ProductID = 2;
+ GO
+```
+-- Summary: Metadata, the column that saves the data, and MetadataColor save the values ​​of the Json that extracts the precise fact of its Json.
 
