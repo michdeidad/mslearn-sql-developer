@@ -157,5 +157,4 @@ UPDATR Product SET Metadata = N '{"color":"blue","size":"large","material":"cott
  WHERE ProductID = 2;
  GO
 ```
--- Summary: Metadata, the column that saves the data, and MetadataColor save the values ​​of the Json that extracts the precise fact of its Json.
-
+-- Summary: Metadata, the column that saves the data, and MetadataColor It's a calculated column that extracts only the text from the color key ($.color) when you query or index.
