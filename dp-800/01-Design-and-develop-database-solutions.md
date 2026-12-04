@@ -60,6 +60,76 @@ CREATE INDEX  X_Supplier  ON product(SupplierID);
  * <span style="color: #4da6ff; font-weight: bold;">VARCHAR:</span> Use VARCHAR(n) when the data is technical, short, or strictly standard alphanumeric, and you want to save space.
   * <span style="color: #4da6ff; font-weight: bold;">DATETIME2:</span> Date and time wiht precision.
   * <span style="color: #4da6ff; font-weight: bold;">DEFAULT GETUTCDATE():</span> If you dont't provide a value for a column when inserting a row (or if you omit it entirely), SQL Server automatically populates the field with the current date and time in UTC (Coordinated Universal Time—without local time zone offsets or daylight saving time adjustments). This is commonly used for auditing purposes (e.g., `CreatedAt`) when you have users or servers located in different time zones.
-     
 
-    
+
+## Inserting data into the database
+ ```sql
+      USE EcommerceDB -- Make sure to use the appropriate database.
+      GO
+
+-- Insert sample suppliers
+    INSERT INTO Supplier (SupplierName, Country, Email, Phone)
+    VALUES
+
+    ('Contoso Supplies', 'USA', 'contact@contoso.com', '555-0100'),
+    ('Fabrikam Inc', 'Canada', 'sales@fabrikam.com', '555-0200');
+
+-- Insert sample Categories
+    INSERT INTO Category (CategoryName, Description)
+    VALUES
+  ('Electronics', 'Electronic devices and accessories'),
+  ('Clothing', 'Apparel and fashion items');
+
+--Insert sample products
+INSERT INTO Product (ProductName, CategoryID, SuppplierID, BasePrice, StockQuantity)
+VALUES
+     ('Wireless Mouse', 1, 1, 29.99, 100),
+     ('Cotton T-Shirt', 2, 2, 19.99, 250);
+GO
+ ```
+
+
+
+## Here we will to create a temporal table that save a historial about the changes, like in the price of a product.
+## It is not a "draft" table (#table), but rather a historical table that automatically saves every previous version of your rows whenever you perform an UPDATE or DELETE operation.
+  ```sql
+    USE EcommerceDB;
+    GO
+CREATE TABLE ProductPrice (
+   PriceID        INT PRIMARY KEY (1,1)
+   ProductID      INT NOT NULL,
+   CurrentPrice   DECIMAL(10,2) NOT NULL,
+   EffectiveDate  DATE,
+   SysStartTime DATETIME2 GENERATED ALWAYS AS ROW START HIDDEN,  -- It automatically stores the exact date and time when that v
+                                                                 -- version of the row was created or modified. The HIDDEN
+                                                                 -- attribute ensures it does not appear when you perform a SELECT * (so it doesn't get in the way), even though it still exists.
+  SysEndTime DATETIME2 GENERATED ALWAYS AS ROW END HIDDEN,       -- It stores when that version ceased to be valid (in the current data, it is marked as 9999-12-31).
+  PERIOD FOR SYSTEM_TIME (SysStartTime, SysEndTime),             -- It tells SQL Server which two columns define the validity range for each row.
+  FOREIGN KEY (ProductID) REFERENCES Product(ProductID)          -- foreign key that points to a product's ID
+  ) WITH (SYSTEM_VERSIONING = ON);                               -- It automatically creates a mirror table in SQL Server; if you do not provide a name, SQL Server assigns one. Each time you update or delete a record in the main table, SQL Server moves the previous version to the history table before saving the change.
+
+-- Now we insert data into the temporal table
+-- Insert initial price data
+ INSERT INTO ProductPrice (ProductID, CurrentPrice, EffectiveDate)
+ VALUES (1, 99.99, '2025-01-01'), (2, 149.99, '2025-01-01');
+
+ -- Update price (creates history entry)
+ UPDATE ProductPrice SET CurrentPrice = 109.99 WHERE ProductID = 1; -- In this part, we perform a price update; when querying with `SYSTEM_TIME` and selecting the table, the records of the updates should appear.
+ GO
+
+```
+## Query the Price History to see changes over time
+```sql
+USE EcommerceDB;
+ GO
+
+ -- Query price history
+ SELECT ProductID, CurrentPrice, SysStartTime, SysEndTime
+ FROM ProductPrice
+ FOR SYSTEM_TIME ALL
+ WHERE ProductID = 1;
+```
+
+
+ 
+
