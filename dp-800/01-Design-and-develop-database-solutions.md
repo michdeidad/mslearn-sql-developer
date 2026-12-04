@@ -100,10 +100,10 @@ CREATE TABLE ProductPrice (
    ProductID      INT NOT NULL,
    CurrentPrice   DECIMAL(10,2) NOT NULL,
    EffectiveDate  DATE,
-   SysStartTime DATETIME2 GENERATED ALWAYS AS ROW START HIDDEN,  -- It automatically stores the exact date and time when that v
+   SysStartTime DATETIME2 GENERATED ALWAYS AS ROW START HIDDEN,  -- It automatically stores the exact date and time when that 
                                                                  -- version of the row was created or modified. The HIDDEN
-                                                                 -- attribute ensures it does not appear when you perform a SELECT * (so it doesn't get in the way), even though it still exists.
-  SysEndTime DATETIME2 GENERATED ALWAYS AS ROW END HIDDEN,       -- It stores when that version ceased to be valid (in the current data, it is marked as 9999-12-31).
+                                                                 -- attribute ensures it don't appear when you perform a SELECT * (so it doesn't get in the way), even though it still exists.
+  SysEndTime DATETIME2 GENERATED ALWAYS AS ROW END HIDDEN,       -- It stores when that version ceased to be valid (in the current data, it's marked as 9999-12-31).
   PERIOD FOR SYSTEM_TIME (SysStartTime, SysEndTime),             -- It tells SQL Server which two columns define the validity range for each row.
   FOREIGN KEY (ProductID) REFERENCES Product(ProductID)          -- foreign key that points to a product's ID
   ) WITH (SYSTEM_VERSIONING = ON);                               -- It automatically creates a mirror table in SQL Server; if you do not provide a name, SQL Server assigns one. Each time you update or delete a record in the main table, SQL Server moves the previous version to the history table before saving the change.
